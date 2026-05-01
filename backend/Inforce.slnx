@@ -1,0 +1,13 @@
+<Solution>
+    <Folder Name="/Solution Items/">
+        <File Path="../.env" />
+        <File Path="../compose.yaml" />
+    </Folder>
+    <Folder Name="/src/">
+        <Project Path="Inforce.DataProvider/Inforce.DataProvider.csproj" Id="b491eefc-1d2c-4370-8e55-af864fcc999b" />
+        <Project Path="Inforce.Services.Tests/Inforce.Services.Tests.csproj" />
+        <Project Path="Inforce.Services/Inforce.Services.csproj" />
+        <Project Path="Inforce.Storefront/Inforce.Storefront.csproj" />
+    </Folder>
+
+</Solution>

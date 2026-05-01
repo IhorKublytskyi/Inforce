@@ -1,0 +1,54 @@
+﻿version: '3.8'
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sql_server
+    ports:
+      - "1433:1433"
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=${MSSQL_PASSWORD:-Inforce_Strong_Password_2026!}
+    healthcheck:
+      test: ["CMD", "/opt/mssql-tools18/bin/sqlcmd", "-S", "localhost", "-U", "sa", "-P", "${MSSQL_PASSWORD:-Inforce_Strong_Password_2026!}", "-Q", "SELECT 1", "-C"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  cache:
+    image: redis:latest
+    container_name: redis_cache
+    ports:
+      - "6379:6379"
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "5000:8080"
+    depends_on:
+      db:
+        condition: service_healthy 
+    environment:
+      - ConnectionStrings__InforceConnectionString=Server=db;Database=Inforce;User Id=sa;Password=${MSSQL_PASSWORD:-Inforce_Strong_Password_2026!};TrustServerCertificate=True;
+      - ConnectionStrings__RedisConnectionString=${REDIS_CONNECTION_STRING:-cache:6379}
+      - JwtOptions__SecretKey=${JWT_SECRET_KEY:-Inforce_JWT_SECRET_KEY_EXAMPLE_29042026_!}
+      - JwtOptions__Issuer=${JWT_ISSUER:-InforceApi}
+      - JwtOptions__Audience=${JWT_AUDIENCE:-InforceApi}
+      - JwtOptions__ExpirationInHours=${JWT_EXPIRATION_IN_HOURS:-6}
+      - JwtOptions__RefreshTokenExpirationInDays=${JWT_REFRESH_TOKEN_EXPIRATION_IN_DAYS:-7}
+      - DataSeedingOptions__Admin__Login=${ADMIN_LOGIN:-admin_inforce}
+      - DataSeedingOptions__Admin__Email=${ADMIN_EMAIL:-admin@inforce.com}
+      - DataSeedingOptions__Admin__Password=${ADMIN_PASSWORD:-AdminInf0rc3}
+      - DataSeedingOptions__User__Login=${USER_LOGIN:-user_inforce}
+      - DataSeedingOptions__User__Email=${USER_EMAIL:-user@inforce.com}
+      - DataSeedingOptions__User__Password=${USER_PASSWORD:-UserInf0rc3}
+      - AboutFileName=${ALGORITHM_PATH_NAME:-algorithm_desc.txt}
